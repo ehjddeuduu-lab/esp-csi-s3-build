@@ -1,4 +1,3 @@
-
 name: Build ESP-CSI for ESP32-S3
 
 on:
@@ -23,9 +22,10 @@ jobs:
               cd esp-csi/examples/get-started/csi_recv_router
               idf.py set-target esp32s3
               idf.py build
+              find build -name "*.bin" -type f
             '
 
-      - name: Upload all BIN files
+      - name: Upload Firmware Files
         uses: actions/upload-artifact@v4
         with:
           name: ESP32-S3-CSI-Firmware
@@ -33,8 +33,4 @@ jobs:
             esp-csi/examples/get-started/csi_recv_router/build/*.bin
             esp-csi/examples/get-started/csi_recv_router/build/bootloader/*.bin
             esp-csi/examples/get-started/csi_recv_router/build/partition_table/*.bin
-            esp-csi/examples/get-started/csi_recv_router/build/ota_data_initial.bin
           if-no-files-found: error
-
-      - name: Post Checkout
-        run: echo "Build completed"
