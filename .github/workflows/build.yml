@@ -25,9 +25,16 @@ jobs:
               idf.py build
             '
 
-      - name: Upload BIN files
+      - name: Upload all BIN files
         uses: actions/upload-artifact@v4
         with:
           name: ESP32-S3-CSI-Firmware
           path: |
             esp-csi/examples/get-started/csi_recv_router/build/*.bin
+            esp-csi/examples/get-started/csi_recv_router/build/bootloader/*.bin
+            esp-csi/examples/get-started/csi_recv_router/build/partition_table/*.bin
+            esp-csi/examples/get-started/csi_recv_router/build/ota_data_initial.bin
+          if-no-files-found: error
+
+      - name: Post Checkout
+        run: echo "Build completed"
