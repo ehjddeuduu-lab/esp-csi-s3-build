@@ -8,9 +8,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Build ESP-CSI
         run: |
           docker run --rm \
@@ -22,15 +19,20 @@ jobs:
               cd esp-csi/examples/get-started/csi_recv_router
               idf.py set-target esp32s3
               idf.py build
-              find build -name "*.bin" -type f
+              echo "===== BIN FILES ====="
+              find build -type f -name "*.bin" -print
+              mkdir -p /project/firmware
+              find build -type f -name "*.bin" -exec cp {} /project/firmware/ \;
             '
 
-      - name: Upload Firmware Files
+      - name: List firmware
+        run: |
+          echo "===== GENERATED FILES ====="
+          ls -lah firmware
+
+      - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
           name: ESP32-S3-CSI-Firmware
-          path: |
-            esp-csi/examples/get-started/csi_recv_router/build/*.bin
-            esp-csi/examples/get-started/csi_recv_router/build/bootloader/*.bin
-            esp-csi/examples/get-started/csi_recv_router/build/partition_table/*.bin
+          path: firmware/
           if-no-files-found: error
