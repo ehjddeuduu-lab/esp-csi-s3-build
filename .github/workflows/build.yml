@@ -1,0 +1,33 @@
+
+name: Build ESP-CSI for ESP32-S3
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build ESP-CSI
+        run: |
+          docker run --rm \
+            -v "$PWD:/project" \
+            -w /project \
+            espressif/idf:release-v5.3 \
+            bash -c '
+              git clone --depth 1 https://github.com/espressif/esp-csi.git
+              cd esp-csi/examples/get-started/csi_recv_router
+              idf.py set-target esp32s3
+              idf.py build
+            '
+
+      - name: Upload BIN files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ESP32-S3-CSI-Firmware
+          path: |
+            esp-csi/examples/get-started/csi_recv_router/build/*.bin
